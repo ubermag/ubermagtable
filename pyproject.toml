@@ -148,7 +148,7 @@ oldest = ["oldest", "dev"]
 
 [tool.pixi.tasks]
 test = { depends-on = ["test-unit", "test-docs", "test-ipynb"] }
-test-unit = 'python -c "import sys, ubermagtable; sys.exit(ubermagtable.test())"'
-test-coverage = "pytest -v --cov ubermagtable --cov-report xml"
-test-docs = "pytest -v --doctest-modules --ignore ubermagtable/tests ubermagtable"
+test-unit = { cmd = 'python -c "import sys, ubermagtable; sys.exit(ubermagtable.test())"', env = { MPLBACKEND = "Agg" } }
+test-coverage = { cmd = "pytest -v --cov ubermagtable --cov-report xml", env = { MPLBACKEND = "Agg" } }
+test-docs = { cmd = "pytest -v --doctest-modules --ignore ubermagtable/tests ubermagtable", env = { MPLBACKEND = "Agg" } }
 test-ipynb = "pytest -v --nbval --nbval-sanitize-with nbval.cfg docs"
