@@ -37,21 +37,14 @@ jobs:
       uses: prefix-dev/setup-pixi@v0.11.3
       with:
         environments: ${{ matrix.environment }}
-    # Non-interactive backend for plain pytest; nbval needs MPLBACKEND unset.
     - name: Unit tests
       run: pixi run -e ${{ matrix.environment }} test-unit
       if: matrix.os != 'ubuntu-latest' || matrix.environment == 'oldest'
-      env:
-        MPLBACKEND: "Agg"
     - name: Unit tests with coverage
       run: pixi run -e ${{ matrix.environment }} test-coverage
       if: matrix.os == 'ubuntu-latest' && matrix.environment == 'default'
-      env:
-        MPLBACKEND: "Agg"
     - name: Documentation tests
       run: pixi run -e ${{ matrix.environment }} test-docs
-      env:
-        MPLBACKEND: "Agg"
     - name: Jupyter notebook tests
       run: pixi run -e ${{ matrix.environment }} test-ipynb
     - name: Upload pixi lock file
