@@ -648,7 +648,7 @@ class Table:
         values = self.data[self.x].to_numpy()
         labels = np.around(values / multiplier, decimals=2).tolist()
         values = values.tolist()
-        options = list(zip(labels, values))
+        options = list(zip(labels, values, strict=True))
 
         units = f" ({ubermagutil.units.rsi_prefixes[multiplier]}s)" if x == "t" else ""
         if description is None:
