@@ -101,3 +101,42 @@ def table_llg_25ps():
     )
     units = {"t": "s", "mx": ""}
     return ut.Table(data, units, x="t")
+
+
+@pytest.mark.parametrize("step", [1.0, 1e-9, 1e-12, -1e-9])
+@pytest.mark.parametrize("samples", [[0, 1, 3, 4], [0, 1, 1, 2]])
+@pytest.mark.parametrize("operation", ["dx", "rfft"])
+def test_rejects_uneven_spacing(step, samples, operation):
+    table = ut.Table(
+        pd.DataFrame({"t": np.array(samples) * step, "mx": [0, 1, 0, -1]}),
+        {"t": "s", "mx": ""},
+        x="t",
+    )
+    with pytest.raises(ValueError, match="spacing is not even"):
+        if operation == "dx":
+            _ = table.dx
+        else:
+            table.rfft()
+
+
+@pytest.mark.parametrize("step", [1.0, 1e-9, 1e-12])
+def test_rfft_accepts_uniform_spacing(step):
+    times = np.linspace(step, 8 * step, 8)
+    values = np.sin(2 * np.pi * np.arange(8) / 4)
+    table = ut.Table(
+        pd.DataFrame({"t": times, "mx": values}), {"t": "s", "mx": ""}, x="t"
+    )
+    assert table.dx == pytest.approx(step, rel=1e-12, abs=0)
+    spectrum = table.rfft()
+    np.testing.assert_allclose(spectrum.data["f"], np.fft.rfftfreq(8, step), atol=0)
+    assert spectrum.data["f"].iloc[np.argmax(np.abs(spectrum.data["ft_mx"]))] == (
+        pytest.approx(1 / (4 * step), rel=1e-12, abs=0)
+    )
+    restored = spectrum.irfft()
+    np.testing.assert_allclose(restored.data["t"], times, atol=0)
+    np.testing.assert_allclose(restored.data["mx"], values, atol=1e-15)
+
+
+def test_dx_accepts_uniform_descending_spacing():
+    table = ut.Table(pd.DataFrame({"t": np.linspace(8e-9, 1e-9, 8)}), {"t": "s"}, x="t")
+    assert table.dx == pytest.approx(-1e-9, rel=1e-12, abs=0)

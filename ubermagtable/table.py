@@ -143,7 +143,9 @@ class Table:
     def dx(self):
         """Spacing of independent variable."""
         d = np.diff(self.data[self.x])
-        if np.isclose(np.max(d), np.min(d)):
+        # Use a relative tolerance: the default absolute tolerance (1e-8)
+        # would accept uneven nanosecond- or picosecond-scale intervals.
+        if np.isclose(np.max(d), np.min(d), atol=0):
             return d[0]
         else:
             msg = f"Independent variable {self.x=} spacing is not even."
